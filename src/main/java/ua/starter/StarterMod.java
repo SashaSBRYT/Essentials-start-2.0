@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -70,9 +71,11 @@ public class StarterMod implements ModInitializer {
             tick++;
             if (tick % 5 == 0) tickTeleports(server);
             if (tick % 20 == 0) secondTick(server);
-            if (tick % 1200 == 0) save();
+            if (tick % 600 == 0) save();
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> save());
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> save());
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> save());
 
         // Видобуток блоків і збір врожаю
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, be) -> {
@@ -368,7 +371,26 @@ public class StarterMod implements ModInitializer {
 
         // /eco give <нік> <сума> — лише з консолі сервера
         dispatcher.register(Commands.literal("eco")
-                .requires(src -> src.getEntity() == null)
+                .requires(src -> isAdmin(src))
+                .then(Commands.literal("time")
+                        .then(Commands.argument("player", StringArgumentType.word())
+                                .then(Commands.argument("hours", DoubleArgumentType.doubleArg(0.01))
+                                        .executes(ctx -> {
+                                            CommandSourceStack src = ctx.getSource();
+                                            ServerPlayer t = src.getServer().getPlayerList()
+                                                    .getPlayerByName(StringArgumentType.getString(ctx, "player"));
+                                            if (t == null) {
+                                                src.sendFailure(Component.literal("Гравця немає онлайн."));
+                                                return 0;
+                                            }
+                                            long secs = Math.round(DoubleArgumentType.getDouble(ctx, "hours") * 3600.0);
+                                            PD d = pd(t);
+                                            d.playSeconds += secs;
+                                            save();
+                                            src.sendSuccess(() -> Component.literal("Додано " + dur(secs)
+                                                    + " ігрового часу. Тепер: " + dur(d.playSeconds)), false);
+                                            return 1;
+                                        }))))
                 .then(Commands.literal("give")
                         .then(Commands.argument("player", StringArgumentType.word())
                                 .then(Commands.argument("amount", DoubleArgumentType.doubleArg(0.01))
@@ -404,99 +426,4 @@ public class StarterMod implements ModInitializer {
         equip(p, EquipmentSlot.CHEST, Items.IRON_CHESTPLATE);
         equip(p, EquipmentSlot.LEGS, Items.IRON_LEGGINGS);
         equip(p, EquipmentSlot.FEET, Items.IRON_BOOTS);
-        giveItem(p, new ItemStack(Items.IRON_SWORD));
-        giveItem(p, new ItemStack(Items.DIAMOND_PICKAXE));
-        giveItem(p, new ItemStack(Items.HONEY_BOTTLE, 8));
-        giveItem(p, new ItemStack(Items.GOLDEN_APPLE, 2));
-        giveItem(p, new ItemStack(Items.COOKED_BEEF, 24));
-        giveItem(p, new ItemStack(Items.WATER_BUCKET));
-        giveItem(p, new ItemStack(Items.BOW));
-        giveItem(p, new ItemStack(Items.ARROW, 32));
-        d.startKitAt = now;
-        save();
-        src.sendSuccess(() -> Component.literal("Ви отримали стартовий набір!"), false);
-        return 1;
-    }
-
-    static void equip(ServerPlayer p, EquipmentSlot slot, Item item) {
-        ItemStack stack = new ItemStack(item);
-        if (p.getItemBySlot(slot).isEmpty()) {
-            p.setItemSlot(slot, stack);
-        } else {
-            giveItem(p, stack);
-        }
-    }
-
-    static void giveItem(ServerPlayer p, ItemStack stack) {
-        if (!p.getInventory().add(stack) && !stack.isEmpty()) {
-            p.drop(stack, false);
-        }
-    }
-
-    static int claimKit(CommandSourceStack src, boolean nether) throws CommandSyntaxException {
-        ServerPlayer p = src.getPlayerOrException();
-        PD d = pd(p);
-        Rt r = rt(p);
-        long period = nether ? NETHER_PERIOD : DIAMOND_PERIOD;
-        long last = nether ? d.nethLast : d.diamondLast;
-        long left = last + period - d.playSeconds;
-        if (left > 0) {
-            src.sendFailure(Component.literal("Кіт буде доступний через " + dur(left) + " ігрового часу."));
-            return 0;
-        }
-        List<String> gives = nether ? Kits.nether() : Kits.diamond();
-        if (!give(p, gives)) {
-            src.sendFailure(Component.literal("Помилка видачі кіта, дивись консоль сервера."));
-            return 0;
-        }
-        if (nether) {
-            d.nethLast = d.playSeconds;
-            r.notifiedN = false;
-        } else {
-            d.diamondLast = d.playSeconds;
-            r.notifiedD = false;
-        }
-        save();
-        String title = nether ? "Незер-кіт (2 шалкери)" : "Діамантовий кіт";
-        src.sendSuccess(() -> Component.literal("Ви отримали: " + title), false);
-        return 1;
-    }
-
-    // ================= Продаж =================
-
-    static int sellHand(CommandSourceStack src) throws CommandSyntaxException {
-        ServerPlayer p = src.getPlayerOrException();
-        ItemStack st = p.getMainHandItem();
-        long unit = Shop.priceOf(st);
-        if (st.isEmpty() || unit == 0) {
-            src.sendFailure(Component.literal("Цей предмет не продається."));
-            return 0;
-        }
-        long total = unit * st.getCount();
-        st.shrink(st.getCount());
-        earn(p, total);
-        src.sendSuccess(() -> Component.literal("Продано за " + money(total) + " монет"), false);
-        return 1;
-    }
-
-    static int sellAll(CommandSourceStack src) throws CommandSyntaxException {
-        ServerPlayer p = src.getPlayerOrException();
-        long total = 0;
-        for (int i = 0; i < 36; i++) {
-            ItemStack st = p.getInventory().getItem(i);
-            long unit = Shop.priceOf(st);
-            if (!st.isEmpty() && unit > 0) {
-                total += unit * st.getCount();
-                st.shrink(st.getCount());
-            }
-        }
-        if (total == 0) {
-            src.sendFailure(Component.literal("У інвентарі немає предметів на продаж."));
-            return 0;
-        }
-        earn(p, total);
-        long t = total;
-        src.sendSuccess(() -> Component.literal("Продано за " + money(t) + " монет"), false);
-        return 1;
-    }
-}
+      
