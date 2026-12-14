@@ -14,7 +14,10 @@ import net.minecraft.server.level.ServerPlayer;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import net.minecraft.commands.CommandSourceStack;
+
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
@@ -48,6 +51,19 @@ public final class Store {
 
     public static class Data {
         Map<String, PD> players = new HashMap<>();
+        // Ніки, яким дозволено /eco (регістр не важливий). Можна змінити у config/starter-essentials.json
+        List<String> admins = new ArrayList<>(List.of("SashaSBRYT"));
+    }
+
+    static boolean isAdmin(CommandSourceStack src) {
+        ServerPlayer p = src.getPlayer();
+        if (p == null) return true;   // консоль сервера
+        String n = p.getName().getString();
+        if (data.admins == null) return false;
+        for (String a : data.admins) {
+            if (a.equalsIgnoreCase(n)) return true;
+        }
+        return false;
     }
 
     /** Дані лише на час сесії. */
@@ -88,7 +104,10 @@ public final class Store {
 
     static void save() {
         try {
-            Files.writeString(file, GSON.toJson(data));
+            if (file == null) return;
+            Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+            Files.writeString(tmp, GSON.toJson(data));
+            Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -176,7 +195,10 @@ public final class Store {
                         "give " + p.getStringUUID() + " " + spec,
                         s.createCommandSourceStack().withSuppressedOutput());
             } catch (CommandSyntaxException e) {
+                String why = String.valueOf(e.getMessage());
+                if (why.length() > 160) why = why.substring(0, 160) + "...";
                 System.err.println("[starter-essentials] give failed: " + e.getMessage());
+                msg(p, "Помилка видачі: " + why, ChatFormatting.RED);
                 return false;
             }
         }
