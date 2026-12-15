@@ -28,6 +28,7 @@ final class Cfg {
     record Reward(long maxCents, int chance) {}
 
     static String hudTitle;
+    static String language = "auto";
     static Set<String> admins = new HashSet<>();
     static int tpDelayTicks;
     static long startCooldownMs, diamondSeconds, netherSeconds;
@@ -64,6 +65,8 @@ final class Cfg {
         return "# Загальні налаштування Essentials\n"
                 + "# Назва над боковою панеллю (HUD)\n"
                 + "hud-title=ESSENTIALS\n\n"
+                + "# Language: auto = per-player game language, or a fixed code (en_us, uk_ua, ru_ru, pl_pl, de_de, es_es, fr_fr, pt_br, it_it, tr_tr, zh_cn, ja_jp, ko_kr)\n"
+                + "language=auto\n\n"
                 + "# Ніки адмінів для /eco через кому\n"
                 + "admins=SashaSBRYT\n\n"
                 + "# Затримка телепорту /tpa і /home, секунди\n"
@@ -141,6 +144,7 @@ final class Cfg {
     static void load() {
         Properties g = read("essentials.properties", generalDefault());
         hudTitle = g.getProperty("hud-title", "ESSENTIALS");
+        language = g.getProperty("language", "auto").trim();
         admins.clear();
         for (String a : g.getProperty("admins", "").split(",")) {
             if (!a.isBlank()) admins.add(a.trim().toLowerCase(Locale.ROOT));

@@ -107,11 +107,11 @@ public class StarterMod implements ModInitializer {
             pollStats(p, d);
             if (!r.notifiedD && d.playSeconds >= d.diamondLast + DIAMOND_PERIOD) {
                 r.notifiedD = true;
-                msg(p, "Діамантовий кіт готовий! Напиши /kit diamond", ChatFormatting.AQUA);
+                msg(p, tr(p, "kit.ready.diamond"), ChatFormatting.AQUA);
             }
             if (!r.notifiedN && d.playSeconds >= d.nethLast + NETHER_PERIOD) {
                 r.notifiedN = true;
-                msg(p, "Незер-кіт готовий! Напиши /kit nether", ChatFormatting.LIGHT_PURPLE);
+                msg(p, tr(p, "kit.ready.nether"), ChatFormatting.LIGHT_PURPLE);
             }
             Totems.tickHolder(server, p);
             Hud.update(server, p);
@@ -185,7 +185,7 @@ public class StarterMod implements ModInitializer {
         t.lastHp = p.getHealth();
         t.endTick = tick + TP_DELAY_TICKS;
         PENDING.put(p.getUUID(), t);
-        src.sendSuccess(() -> txt("Телепортація через 5 с. Не рухайся!", ChatFormatting.YELLOW), false);
+        src.sendSuccess(() -> txt(tr(p, "tp.start", TP_DELAY_TICKS / 20), ChatFormatting.YELLOW), false);
     }
 
     static void tickTeleports(MinecraftServer server) {
@@ -200,7 +200,7 @@ public class StarterMod implements ModInitializer {
             }
             if (p.distanceToSqr(t.sx, t.sy, t.sz) > 0.3 || p.getHealth() < t.lastHp) {
                 it.remove();
-                p.displayClientMessage(txt("Телепортацію скасовано (рух або шкода).", ChatFormatting.RED), true);
+                p.displayClientMessage(txt(tr(p, "tp.cancel"), ChatFormatting.RED), true);
                 continue;
             }
             t.lastHp = p.getHealth();
@@ -211,7 +211,7 @@ public class StarterMod implements ModInitializer {
             }
             if (tick % 20 == 0) {
                 int sec = (int) Math.ceil((t.endTick - tick) / 20.0);
-                p.displayClientMessage(txt("Телепортація через " + sec + " с", ChatFormatting.YELLOW), true);
+                p.displayClientMessage(txt(tr(p, "tp.left", sec), ChatFormatting.YELLOW), true);
             }
         }
     }
@@ -220,11 +220,11 @@ public class StarterMod implements ModInitializer {
         if (t.targetPlayer != null) {
             ServerPlayer tg = server.getPlayerList().getPlayer(t.targetPlayer);
             if (tg == null) {
-                msg(p, "Гравець вийшов з гри.", ChatFormatting.RED);
+                msg(p, tr(p, "tp.quit"), ChatFormatting.RED);
                 return;
             }
             teleport(p, (ServerLevel) tg.level(), tg.getX(), tg.getY(), tg.getZ(), tg.getYRot(), tg.getXRot());
-            msg(p, "Телепортовано до " + tg.getName().getString(), ChatFormatting.GREEN);
+            msg(p, tr(p, "tp.done.player", tg.getName().getString()), ChatFormatting.GREEN);
             return;
         }
         ServerLevel target = null;
@@ -235,11 +235,11 @@ public class StarterMod implements ModInitializer {
             }
         }
         if (target == null) {
-            msg(p, "Світ цього дому недоступний.", ChatFormatting.RED);
+            msg(p, tr(p, "tp.noworld"), ChatFormatting.RED);
             return;
         }
         teleport(p, target, t.x, t.y, t.z, t.yaw, t.pitch);
-        msg(p, "Телепортовано додому.", ChatFormatting.GREEN);
+        msg(p, tr(p, "tp.done.home"), ChatFormatting.GREEN);
     }
 
     static void teleport(ServerPlayer p, ServerLevel level, double x, double y, double z, float yaw, float pitch) {

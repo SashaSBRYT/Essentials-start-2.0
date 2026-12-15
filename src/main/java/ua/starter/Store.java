@@ -114,6 +114,10 @@ public final class Store {
         return RT.computeIfAbsent(p.getUUID(), k -> new Rt());
     }
 
+    static String tr(ServerPlayer p, String key, Object... args) {
+        return I18n.tr(p, key, args);
+    }
+
     static MutableComponent txt(String s, ChatFormatting f) {
         return Component.literal(s).withStyle(f);
     }
@@ -161,7 +165,7 @@ public final class Store {
         long sum = 0;
         for (long[] e : r.earn) sum += e[1];
         double window = Math.max(60.0, Math.min(300.0, (now - r.joinMs) / 1000.0));
-        return money(Math.round(sum * 60.0 / window)) + "/хв";
+        return money(Math.round(sum * 60.0 / window)) + tr(p, "unit.min");
     }
 
     // ---------- Завдання ----------
@@ -174,8 +178,8 @@ public final class Store {
             if (v >= q.target()) {
                 v -= q.target();
                 earn(p, q.reward());
-                msg(p, "Завдання виконано: " + q.title() + " (" + q.target() + "). +"
-                        + money(q.reward()) + " монет", ChatFormatting.GREEN);
+                msg(p, tr(p, "quest.done", tr(p, "quest." + key), q.target(), money(q.reward())),
+                        ChatFormatting.GREEN);
             }
             d.quests.put(key, v);
         }
@@ -204,7 +208,7 @@ public final class Store {
                 String why = String.valueOf(e.getMessage());
                 if (why.length() > 160) why = why.substring(0, 160) + "...";
                 System.err.println("[starter-essentials] give failed: " + e.getMessage());
-                msg(p, "Помилка видачі: " + why, ChatFormatting.RED);
+                msg(p, tr(p, "give.fail", why), ChatFormatting.RED);
                 return false;
             }
         }

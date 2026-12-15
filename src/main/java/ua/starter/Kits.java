@@ -121,15 +121,15 @@ final class Kits {
 
     static List<String> nether() {
         List<String> out = new ArrayList<>();
-        out.add(shulker("black", "Незер-кіт: спорядження", netherGear()));
-        out.add(shulker("purple", "Незер-кіт: PvP зілля", pvpPotions()));
+        out.add(shulker("black", "Nether Kit: Gear", netherGear()));
+        out.add(shulker("purple", "Nether Kit: PvP Potions", pvpPotions()));
         return out;
     }
 
     // ---------- Товари для /ah ----------
 
     static List<String> shopPotions() {
-        return List.of(shulker("purple", "PvP зілля", pvpPotions()));
+        return List.of(shulker("purple", "PvP Potions", pvpPotions()));
     }
 
     static List<String> shopBuffs() {
@@ -141,7 +141,7 @@ final class Kits {
         l.addAll(pots("potion", "long_strength", 3));
         l.addAll(pots("potion", "strong_regeneration", 3));
         l.addAll(pots("potion", "strong_healing", 3));
-        return List.of(shulker("cyan", "Баф-зілля", l));
+        return List.of(shulker("cyan", "Buff Potions", l));
     }
 
     static List<String> shopPvp() {
@@ -158,7 +158,7 @@ final class Kits {
         l.add(it("ender_pearl", 16));
         l.add(it("cooked_beef", 64));
         l.add(it("arrow", 64));
-        return List.of(shulker("red", "PvP кіт", l));
+        return List.of(shulker("red", "PvP Kit", l));
     }
 
     static List<String> shopMiner() {
@@ -171,7 +171,7 @@ final class Kits {
         l.add(it("cooked_beef", 64));
         l.add(it("water_bucket", 1));
         l.add(it("golden_carrot", 64));
-        return List.of(shulker("brown", "Кіт шахтаря", l));
+        return List.of(shulker("brown", "Miner Kit", l));
     }
 
     static List<String> shopFarmer() {
@@ -184,7 +184,7 @@ final class Kits {
         l.add(it("beetroot_seeds", 64));
         l.add(it("water_bucket", 1));
         l.add(it("bread", 64));
-        return List.of(shulker("lime", "Кіт фермера", l));
+        return List.of(shulker("lime", "Farmer Kit", l));
     }
 
     static List<String> shopArcher() {
@@ -194,7 +194,7 @@ final class Kits {
         l.add(it("arrow", 64));
         l.add(it("arrow", 64));
         l.add(it("spectral_arrow", 64));
-        return List.of(shulker("green", "Кіт лучника", l));
+        return List.of(shulker("green", "Archer Kit", l));
     }
 
     static List<String> shopTraveler() {
@@ -204,7 +204,7 @@ final class Kits {
         l.add(it("firework_rocket", 64));
         l.add(it("diamond_boots", 1, "protection:4,unbreaking:3,mending:1,feather_falling:4"));
         l.add(it("cooked_beef", 64));
-        return List.of(shulker("light_blue", "Кіт мандрівника", l));
+        return List.of(shulker("light_blue", "Traveler Kit", l));
     }
 
     static List<String> shopApples() {
@@ -214,9 +214,9 @@ final class Kits {
     // ---------- ГІПЕР-кіт (/ah): сильніший за незер-кіт ----------
 
     static final String SHADOW_TOTEM = "minecraft:totem_of_undying[!death_protection,custom_data={ess_totem:1b},"
-            + "custom_name={text:\"Тотем тіні\",color:\"light_purple\",italic:false},"
-            + "lore=[{text:\"У правій руці: невидимість і швидкість\",color:\"gray\",italic:false},"
-            + "{text:\"Рятує від смерті, якщо немає звичайного тотема\",color:\"gray\",italic:false}]]";
+            + "custom_name={text:\"Shadow Totem\",color:\"light_purple\",italic:false},"
+            + "lore=[{text:\"Main hand: invisibility and speed\",color:\"gray\",italic:false},"
+            + "{text:\"Saves you from death only if you have no regular totem\",color:\"gray\",italic:false}]]";
 
     static List<It> hyperGear() {
         String prot = "protection:7,projectile_protection:7,blast_protection:7,fire_protection:7,unbreaking:5,mending:1";
@@ -247,8 +247,8 @@ final class Kits {
 
     static List<String> hyper() {
         List<String> out = new ArrayList<>();
-        out.add(shulker("magenta", "ГІПЕР-кіт: спорядження", hyperGear()));
-        out.add(shulker("purple", "ГІПЕР-кіт: PvP зілля", pvpPotions()));
+        out.add(shulker("magenta", "HYPER Kit: Gear", hyperGear()));
+        out.add(shulker("purple", "HYPER Kit: PvP Potions", pvpPotions()));
         out.add(SHADOW_TOTEM + " 3");
         out.add("minecraft:totem_of_undying 2");
         return out;

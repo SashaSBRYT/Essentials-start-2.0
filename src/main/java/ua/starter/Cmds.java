@@ -36,17 +36,17 @@ final class Cmds {
                             String nick = StringArgumentType.getString(ctx, "player");
                             ServerPlayer target = src.getServer().getPlayerList().getPlayerByName(nick);
                             if (target == null) {
-                                src.sendFailure(Component.literal("Гравця «" + nick + "» немає онлайн."));
+                                src.sendFailure(Component.literal(tr(me, "tp.offline", nick)));
                                 return 0;
                             }
                             if (target == me) {
-                                src.sendFailure(Component.literal("Не можна телепортуватися до себе."));
+                                src.sendFailure(Component.literal(tr(me, "tp.self")));
                                 return 0;
                             }
                             StarterMod.Pending t = new StarterMod.Pending();
                             t.targetPlayer = target.getUUID();
                             StarterMod.schedule(me, t, src);
-                            msg(target, me.getName().getString() + " телепортується до тебе.", ChatFormatting.YELLOW);
+                            msg(target, tr(target, "tp.incoming", me.getName().getString()), ChatFormatting.YELLOW);
                             return 1;
                         })));
 
@@ -64,7 +64,7 @@ final class Cmds {
                             h.pitch = p.getXRot();
                             pd(p).homes.put(name, h);
                             save();
-                            ctx.getSource().sendSuccess(() -> Component.literal("Дім «" + name + "» збережено."), false);
+                            ctx.getSource().sendSuccess(() -> Component.literal(tr(p, "home.saved", name)), false);
                             return 1;
                         })));
 
@@ -84,7 +84,7 @@ final class Cmds {
                             String name = StringArgumentType.getString(ctx, "name");
                             Home h = pd(p).homes.get(name);
                             if (h == null) {
-                                src.sendFailure(Component.literal("Дім «" + name + "» не знайдено."));
+                                src.sendFailure(Component.literal(tr(p, "home.none", name)));
                                 return 0;
                             }
                             StarterMod.Pending t = new StarterMod.Pending();
@@ -102,9 +102,7 @@ final class Cmds {
             dispatcher.register(Commands.literal(alias).executes(ctx -> {
                 ServerPlayer p = ctx.getSource().getPlayerOrException();
                 PD d = pd(p);
-                ctx.getSource().sendSuccess(() -> Component.literal("Монети: " + money(d.coins)
-                        + " | Всього зароблено: " + money(d.totalEarned)
-                        + " | Заробіток: " + rate(p)), false);
+                ctx.getSource().sendSuccess(() -> Component.literal(tr(p, "bal.line", money(d.coins), money(d.totalEarned), rate(p))), false);
                 return 1;
             }));
         }
@@ -119,8 +117,7 @@ final class Cmds {
             PD d = pd(p);
             for (Quest q : QUESTS) {
                 long v = d.quests.getOrDefault(q.key(), 0L);
-                ctx.getSource().sendSuccess(() -> Component.literal(q.title() + ": " + v + "/" + q.target()
-                        + " (нагорода " + money(q.reward()) + ")"), false);
+                ctx.getSource().sendSuccess(() -> Component.literal(tr(p, "quest.line", tr(p, "quest." + q.key()), v, q.target(), money(q.reward()))), false);
             }
             return 1;
         }));
@@ -129,7 +126,7 @@ final class Cmds {
                 .executes(ctx -> Actions.sellHand(ctx.getSource()))
                 .then(Commands.literal("all").executes(ctx -> Actions.sellAll(ctx.getSource()))));
 
-        // /eco time <нік> <години> і /eco give <нік> <сума> — для адмінів
+        // /eco give <нік> <сума> — лише з консолі сервера
         dispatcher.register(Commands.literal("eco")
                 .requires(src -> isAdmin(src))
                 .then(Commands.literal("time")
@@ -140,15 +137,14 @@ final class Cmds {
                                             ServerPlayer t = src.getServer().getPlayerList()
                                                     .getPlayerByName(StringArgumentType.getString(ctx, "player"));
                                             if (t == null) {
-                                                src.sendFailure(Component.literal("Гравця немає онлайн."));
+                                                src.sendFailure(Component.literal("Player is not online."));
                                                 return 0;
                                             }
                                             long secs = Math.round(DoubleArgumentType.getDouble(ctx, "hours") * 3600.0);
                                             PD d = pd(t);
                                             d.playSeconds += secs;
                                             save();
-                                            src.sendSuccess(() -> Component.literal("Додано " + dur(secs)
-                                                    + " ігрового часу. Тепер: " + dur(d.playSeconds)), false);
+                                            src.sendSuccess(() -> Component.literal("Added " + dur(secs) + " of playtime. Now: " + dur(d.playSeconds)), false);
                                             return 1;
                                         }))))
                 .then(Commands.literal("give")
@@ -159,14 +155,14 @@ final class Cmds {
                                             ServerPlayer t = src.getServer().getPlayerList()
                                                     .getPlayerByName(StringArgumentType.getString(ctx, "player"));
                                             if (t == null) {
-                                                src.sendFailure(Component.literal("Гравця немає онлайн."));
+                                                src.sendFailure(Component.literal("Player is not online."));
                                                 return 0;
                                             }
                                             long cents = Math.round(DoubleArgumentType.getDouble(ctx, "amount") * 100.0);
                                             pd(t).coins += cents;
                                             save();
-                                            src.sendSuccess(() -> Component.literal("Видано " + money(cents)), false);
+                                            src.sendSuccess(() -> Component.literal("Given " + money(cents)), false);
                                             return 1;
                                         })))));
     }
-                              }
+}

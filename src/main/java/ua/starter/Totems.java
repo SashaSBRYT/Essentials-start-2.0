@@ -19,7 +19,7 @@ final class Totems {
     static boolean shadow(ItemStack s) {
         if (s == null || s.isEmpty() || !s.is(Items.TOTEM_OF_UNDYING)) return false;
         CustomData cd = s.get(DataComponents.CUSTOM_DATA);
-        return cd != null && cd.copyTag().contains("ess_totem");
+        return cd != null && cd.contains("ess_totem");
     }
 
     private static boolean matches(ItemStack s, boolean wantShadow) {

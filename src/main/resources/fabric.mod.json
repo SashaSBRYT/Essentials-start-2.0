@@ -2,18 +2,26 @@
   "schemaVersion": 1,
   "id": "starter-essentials",
   "version": "${version}",
-  "name": "Starter Essentials",
-  "description": "/start, /tpa, /sethome, /home",
-  "authors": ["You"],
-  "license": "MIT",
+  "name": "KitCore",
+  "description": "Server-side kits, coin economy, kit shop (/ah), delayed teleports and a sidebar HUD. 13 languages, no client install needed.",
+  "authors": [
+    "SashaSBRYT"
+  ],
+  "license": "LGPL-3.0-only",
   "environment": "*",
   "entrypoints": {
-    "main": ["ua.starter.StarterMod"]
+    "main": [
+      "ua.starter.StarterMod"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.11",
     "java": ">=21",
     "fabric-api": "*"
+  },
+  "contact": {
+    "sources": "https://github.com/SashaSBRYT/Essentials-start-2.0",
+    "issues": "https://github.com/SashaSBRYT/Essentials-start-2.0/issues"
   }
 }

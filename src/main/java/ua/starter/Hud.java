@@ -33,9 +33,9 @@ final class Hud {
                 .append(Component.literal(value).withStyle(valueColor));
     }
 
-    private static String kit(PD d, long last, long period) {
+    private static String kit(ServerPlayer p, PD d, long last, long period) {
         long left = last + period - d.playSeconds;
-        return left <= 0 ? "Готово!" : dur(left);
+        return left <= 0 ? tr(p, "hud.ready") : dur(left);
     }
 
     static void update(MinecraftServer server, ServerPlayer p) {
@@ -56,17 +56,17 @@ final class Hud {
         boolean nReady = d.playSeconds >= d.nethLast + StarterMod.NETHER_PERIOD;
 
         List<Component> lines = new ArrayList<>();
-        lines.add(line("Нік: ", p.getName().getString(), ChatFormatting.AQUA));
-        lines.add(line("Час гри: ", dur(d.playSeconds), ChatFormatting.WHITE));
+        lines.add(line(tr(p, "hud.nick") + " ", p.getName().getString(), ChatFormatting.AQUA));
+        lines.add(line(tr(p, "hud.time") + " ", dur(d.playSeconds), ChatFormatting.WHITE));
         lines.add(Component.literal(" "));
-        lines.add(line("Діамант-кіт: ", kit(d, d.diamondLast, StarterMod.DIAMOND_PERIOD),
+        lines.add(line(tr(p, "hud.diamond") + " ", kit(p, d, d.diamondLast, StarterMod.DIAMOND_PERIOD),
                 dReady ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
-        lines.add(line("Незер-кіт: ", kit(d, d.nethLast, StarterMod.NETHER_PERIOD),
+        lines.add(line(tr(p, "hud.nether") + " ", kit(p, d, d.nethLast, StarterMod.NETHER_PERIOD),
                 nReady ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
         lines.add(Component.literal("  "));
-        lines.add(line("Монети: ", money(d.coins), ChatFormatting.GOLD));
-        lines.add(line("Всього: ", money(d.totalEarned), ChatFormatting.GOLD));
-        lines.add(line("Заробіток: ", rate(p), ChatFormatting.GREEN));
+        lines.add(line(tr(p, "hud.coins") + " ", money(d.coins), ChatFormatting.GOLD));
+        lines.add(line(tr(p, "hud.total") + " ", money(d.totalEarned), ChatFormatting.GOLD));
+        lines.add(line(tr(p, "hud.income") + " ", rate(p), ChatFormatting.GREEN));
 
         int n = lines.size();
         for (int i = 0; i < n; i++) {

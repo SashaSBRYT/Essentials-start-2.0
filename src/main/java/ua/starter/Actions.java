@@ -24,7 +24,7 @@ final class Actions {
         long left = d.startKitAt + StarterMod.START_COOLDOWN_MS - now;
         if (left > 0) {
             long minutes = (left + 59_999L) / 60_000L;
-            src.sendFailure(Component.literal("Набір можна взяти знову через " + minutes + " хв."));
+            src.sendFailure(Component.literal(tr(p, "start.wait", minutes)));
             return 0;
         }
         equip(p, EquipmentSlot.HEAD, Items.IRON_HELMET);
@@ -41,7 +41,7 @@ final class Actions {
         giveItem(p, new ItemStack(Items.ARROW, 32));
         d.startKitAt = now;
         save();
-        src.sendSuccess(() -> Component.literal("Ви отримали стартовий набір!"), false);
+        src.sendSuccess(() -> Component.literal(tr(p, "start.got")), false);
         return 1;
     }
 
@@ -68,12 +68,12 @@ final class Actions {
         long last = nether ? d.nethLast : d.diamondLast;
         long left = last + period - d.playSeconds;
         if (left > 0) {
-            src.sendFailure(Component.literal("Кіт буде доступний через " + dur(left) + " ігрового часу."));
+            src.sendFailure(Component.literal(tr(p, "kit.wait", dur(left))));
             return 0;
         }
         List<String> gives = nether ? Kits.nether() : Kits.diamond();
         if (!give(p, gives)) {
-            src.sendFailure(Component.literal("Помилка видачі кіта, дивись консоль сервера."));
+            src.sendFailure(Component.literal(tr(p, "kit.fail")));
             return 0;
         }
         if (nether) {
@@ -84,8 +84,8 @@ final class Actions {
             r.notifiedD = false;
         }
         save();
-        String title = nether ? "Незер-кіт (2 шалкери)" : "Діамантовий кіт";
-        src.sendSuccess(() -> Component.literal("Ви отримали: " + title), false);
+        String title = tr(p, nether ? "kit.got.nether" : "kit.got.diamond");
+        src.sendSuccess(() -> Component.literal(title), false);
         return 1;
     }
 
@@ -96,13 +96,13 @@ final class Actions {
         ItemStack st = p.getMainHandItem();
         long unit = Shop.priceOf(st);
         if (st.isEmpty() || unit == 0) {
-            src.sendFailure(Component.literal("Цей предмет не продається."));
+            src.sendFailure(Component.literal(tr(p, "sell.no")));
             return 0;
         }
         long total = unit * st.getCount();
         st.shrink(st.getCount());
         earn(p, total);
-        src.sendSuccess(() -> Component.literal("Продано за " + money(total) + " монет"), false);
+        src.sendSuccess(() -> Component.literal(tr(p, "sell.done", money(total))), false);
         return 1;
     }
 
@@ -118,12 +118,12 @@ final class Actions {
             }
         }
         if (total == 0) {
-            src.sendFailure(Component.literal("У інвентарі немає предметів на продаж."));
+            src.sendFailure(Component.literal(tr(p, "sell.none")));
             return 0;
         }
         earn(p, total);
         long t = total;
-        src.sendSuccess(() -> Component.literal("Продано за " + money(t) + " монет"), false);
+        src.sendSuccess(() -> Component.literal(tr(p, "sell.done", money(t))), false);
         return 1;
     }
 }

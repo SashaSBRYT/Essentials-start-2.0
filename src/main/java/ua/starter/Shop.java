@@ -32,16 +32,16 @@ final class Shop {
     record Entry(String name, String desc, long priceCents, Item icon, Supplier<List<String>> gives) {}
 
     static final List<Entry> SHOP = List.of(
-            new Entry("PvP зілля", "Шалкер: 27 вибухових зілль", Cfg.shop("potions"), Items.SPLASH_POTION, Kits::shopPotions),
-            new Entry("Баф-зілля", "Шалкер: нічний зір, вогнестійкість, швидкість...", Cfg.shop("buffs"), Items.POTION, Kits::shopBuffs),
-            new Entry("PvP кіт", "Шалкер: алмазна броня 4, меч, лук, яблука", Cfg.shop("pvp"), Items.DIAMOND_SWORD, Kits::shopPvp),
-            new Entry("Кіт шахтаря", "Шалкер: кирки Fortune/Silk, лопата, сокира", Cfg.shop("miner"), Items.DIAMOND_PICKAXE, Kits::shopMiner),
-            new Entry("Кіт фермера", "Шалкер: мотика, насіння, bone meal", Cfg.shop("farmer"), Items.DIAMOND_HOE, Kits::shopFarmer),
-            new Entry("Кіт лучника", "Шалкер: лук, арбалет, 192 стріли", Cfg.shop("archer"), Items.BOW, Kits::shopArcher),
-            new Entry("Кіт мандрівника", "Шалкер: елітри, ракети, черевики", Cfg.shop("traveler"), Items.ELYTRA, Kits::shopTraveler),
-            new Entry("Зачаровані яблука", "16 зачарованих золотих яблук", Cfg.shop("apples"), Items.ENCHANTED_GOLDEN_APPLE, Kits::shopApples),
-            new Entry("Незер-кіт", "2 шалкери: незерит макс + PvP зілля", Cfg.shop("nether"), Items.NETHERITE_CHESTPLATE, Kits::nether),
-            new Entry("ГІПЕР-кіт", "Захист 7 усіх видів, Unbreaking 5, Efficiency 7, тотеми тіні", Cfg.shop("hyper"), Items.NETHER_STAR, Kits::hyper));
+            new Entry("PvP Potions", "Shulker: 27 splash potions", Cfg.shop("potions"), Items.SPLASH_POTION, Kits::shopPotions),
+            new Entry("Buff Potions", "Shulker: night vision, fire resistance, speed...", Cfg.shop("buffs"), Items.POTION, Kits::shopBuffs),
+            new Entry("PvP Kit", "Shulker: Prot 4 diamond armor, sword, bow, apples", Cfg.shop("pvp"), Items.DIAMOND_SWORD, Kits::shopPvp),
+            new Entry("Miner Kit", "Shulker: Fortune/Silk pickaxes, shovel, axe", Cfg.shop("miner"), Items.DIAMOND_PICKAXE, Kits::shopMiner),
+            new Entry("Farmer Kit", "Shulker: hoe, seeds, bone meal", Cfg.shop("farmer"), Items.DIAMOND_HOE, Kits::shopFarmer),
+            new Entry("Archer Kit", "Shulker: bow, crossbow, 192 arrows", Cfg.shop("archer"), Items.BOW, Kits::shopArcher),
+            new Entry("Traveler Kit", "Shulker: elytra, rockets, boots", Cfg.shop("traveler"), Items.ELYTRA, Kits::shopTraveler),
+            new Entry("Enchanted Apples", "16 enchanted golden apples", Cfg.shop("apples"), Items.ENCHANTED_GOLDEN_APPLE, Kits::shopApples),
+            new Entry("Nether Kit", "2 shulkers: max netherite gear + PvP potions", Cfg.shop("nether"), Items.NETHERITE_CHESTPLATE, Kits::nether),
+            new Entry("HYPER Kit", "Protection 7 (all types), Unbreaking 5, Efficiency 7, Shadow Totems", Cfg.shop("hyper"), Items.NETHER_STAR, Kits::hyper));
 
     static int shopSlot(int i) {
         return 10 + i + (i / 7) * 2;
@@ -59,7 +59,7 @@ final class Shop {
     }
 
     private static ItemStack balance(ServerPlayer p) {
-        return named(Items.GOLD_INGOT, name("Баланс: " + money(pd(p).coins) + " монет", ChatFormatting.GOLD), List.of());
+        return named(Items.GOLD_INGOT, name(tr(p, "shop.balance", money(pd(p).coins)), ChatFormatting.GOLD), List.of());
     }
 
     static void open(ServerPlayer p) {
@@ -71,13 +71,13 @@ final class Shop {
             Entry e = SHOP.get(i);
             List<Component> lore = new ArrayList<>();
             lore.add(name(e.desc(), ChatFormatting.GRAY));
-            lore.add(name("Ціна: " + money(e.priceCents()) + " монет", ChatFormatting.YELLOW));
-            lore.add(name("ЛКМ — купити", ChatFormatting.GREEN));
+            lore.add(name(tr(p, "shop.price", money(e.priceCents())), ChatFormatting.YELLOW));
+            lore.add(name(tr(p, "shop.click"), ChatFormatting.GREEN));
             box.setItem(shopSlot(i), named(e.icon(), name(e.name(), ChatFormatting.GOLD), lore));
         }
         box.setItem(49, balance(p));
         p.openMenu(new SimpleMenuProvider((id, inv, pl) -> new ShopMenu(id, inv, box),
-                txt("Аукціон", ChatFormatting.GOLD)));
+                txt(tr(p, "shop.title"), ChatFormatting.GOLD)));
     }
 
     static void buy(ServerPlayer p, int idx) {
@@ -85,17 +85,17 @@ final class Shop {
         PD d = pd(p);
         long price = e.priceCents();
         if (d.coins < price) {
-            msg(p, "Не вистачає монет. Потрібно " + money(price) + ", у тебе " + money(d.coins), ChatFormatting.RED);
+            msg(p, tr(p, "shop.low", money(price), money(d.coins)), ChatFormatting.RED);
             return;
         }
         d.coins -= price;
         if (!give(p, e.gives().get())) {
             d.coins += price;
-            msg(p, "Помилка видачі, гроші повернено.", ChatFormatting.RED);
+            msg(p, tr(p, "shop.fail"), ChatFormatting.RED);
             return;
         }
         save();
-        msg(p, "Куплено: " + e.name() + " за " + money(price) + " монет", ChatFormatting.GREEN);
+        msg(p, tr(p, "shop.bought", e.name(), money(price)), ChatFormatting.GREEN);
     }
 
     static class ShopMenu extends ChestMenu {
