@@ -47,7 +47,11 @@ final class Cfg {
             {"fish", "Зловити риби", "10", "30"}, {"crop", "Зібрати врожаю", "50", "30"}};
     static final String[][] SHOP_DEF = {
             {"potions", "400"}, {"buffs", "150"}, {"pvp", "600"}, {"miner", "700"}, {"farmer", "300"},
-            {"archer", "500"}, {"traveler", "800"}, {"apples", "600"}, {"nether", "4000"}, {"hyper", "7500"}};
+            {"archer", "500"}, {"traveler", "800"}, {"apples", "600"}, {"nether", "4000"}, {"hyper", "7500"},
+            // /shop (PvP): ключ shop.p_<id>
+            {"p_totem", "150"}, {"p_shadow", "400"}, {"p_gapple", "80"}, {"p_egapple", "300"},
+            {"p_pearl", "120"}, {"p_heal", "100"}, {"p_strength", "90"}, {"p_speed", "70"},
+            {"p_fire", "60"}, {"p_shield", "40"}, {"p_web", "40"}, {"p_sword", "350"}, {"p_armor", "900"}};
     static final String[][] SELL_DEF = {
             {"cobblestone", "0.05"}, {"coal", "0.5"}, {"copper_ingot", "0.7"}, {"iron_ingot", "3"},
             {"gold_ingot", "5"}, {"redstone", "0.5"}, {"lapis_lazuli", "0.6"}, {"diamond", "25"},
@@ -93,7 +97,7 @@ final class Cfg {
             sb.append("quest.").append(q[0]).append(".target=").append(q[2]).append("\n");
             sb.append("quest.").append(q[0]).append(".reward=").append(q[3]).append("\n");
         }
-        sb.append("\n# Ціни кітів у /ah (монети)\n");
+        sb.append("\n# Ціни: кіти в /ah та PvP-предмети в /shop (shop.p_*) у монетах\n");
         for (String[] s : SHOP_DEF) sb.append("shop.").append(s[0]).append("=").append(s[1]).append("\n");
         sb.append("\n# Ціни продажу /sell (монети за 1 шт.). Ключ = id предмета без minecraft:\n");
         for (String[] s : SELL_DEF) sb.append("sell.").append(s[0]).append("=").append(s[1]).append("\n");

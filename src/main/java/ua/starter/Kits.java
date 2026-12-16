@@ -211,11 +211,23 @@ final class Kits {
         return List.of(spec(it("enchanted_golden_apple", 16)));
     }
 
+    // ---------- Окремі предмети для /shop ----------
+
+    static List<String> one(It i) {
+        return List.of(spec(i));
+    }
+
+    static List<String> armorSet() {
+        String e = "protection:4,unbreaking:3,mending:1";
+        return List.of(spec(it("netherite_helmet", 1, e)), spec(it("netherite_chestplate", 1, e)),
+                spec(it("netherite_leggings", 1, e)), spec(it("netherite_boots", 1, e)));
+    }
+
     // ---------- ГІПЕР-кіт (/ah): сильніший за незер-кіт ----------
 
     static final String SHADOW_TOTEM = "minecraft:totem_of_undying[!death_protection,custom_data={ess_totem:1b},"
             + "custom_name={text:\"Shadow Totem\",color:\"light_purple\",italic:false},"
-            + "lore=[{text:\"Main hand: invisibility and speed\",color:\"gray\",italic:false},"
+            + "lore=[{text:\"Either hand: invisibility and speed\",color:\"gray\",italic:false},"
             + "{text:\"Saves you from death only if you have no regular totem\",color:\"gray\",italic:false}]]";
 
     static List<It> hyperGear() {

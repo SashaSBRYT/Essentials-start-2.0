@@ -10,7 +10,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 
 /**
- * Тотем тіні: у правій (основній) руці дає невидимість і швидкість.
+ * Тотем тіні: в будь-якій руці (права або ліва) дає невидимість і швидкість.
  * Рятує від смерті, але витрачається лише якщо немає звичайного тотема:
  * спочатку завжди йде звичайний (де б він не лежав в інвентарі).
  */
@@ -62,7 +62,7 @@ final class Totems {
 
     /** Викликається щосекунди. */
     static void tickHolder(MinecraftServer s, ServerPlayer p) {
-        if (shadow(p.getMainHandItem())) {
+        if (shadow(p.getMainHandItem()) || shadow(p.getOffhandItem())) {
             String n = p.getName().getString();
             Store.cmd(s, "effect give " + n + " invisibility 3 0 true");
             Store.cmd(s, "effect give " + n + " speed 3 1 true");

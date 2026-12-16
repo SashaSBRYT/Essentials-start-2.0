@@ -112,6 +112,11 @@ final class Cmds {
             return 1;
         }));
 
+        dispatcher.register(Commands.literal("shop").executes(ctx -> {
+            Shop.openPvp(ctx.getSource().getPlayerOrException());
+            return 1;
+        }));
+
         dispatcher.register(Commands.literal("quests").executes(ctx -> {
             ServerPlayer p = ctx.getSource().getPlayerOrException();
             PD d = pd(p);
