@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -21,10 +22,11 @@ import java.util.UUID;
 
 /**
  * Особливі списи та булава гіпер-кіта (розпізнаються за custom_data):
- *  ess_spear : кожен удар підкидає власника на ~20 блоків, без шкоди від падіння;
- *              на елітрах: підйом ~20 блоків + швидкість 100 блоків/с.
- *  ess_swap  : без перезарядки атаки і без втрати голоду (поки тримаєш у руці).
- *  ess_mace  : кожен удар підкидає власника на ~16 блоків, без шкоди від падіння.
+ *  ess_spear : удар у падінні (спис у руці) підкидає на ~20 блоків; стоячи: підліт раз на 25 с,
+ *              спис може лежати де завгодно в інвентарі; на елітрах: підйом ~20 блоків + 100 блоків/с.
+ *  ess_swap  : без перезарядки атаки; голод майже не знижується (і ще 60 с після того, як прибрав).
+ *  ess_mace  : підкидає лише коли б'єш у падінні (смеш-удар), ~16 блоків.
+ *  Після будь-якого підльоту приземлення без шкоди.
  */
 final class Weapons {
 
@@ -36,6 +38,9 @@ final class Weapons {
     static final int PROTECT_TICKS = 20 * 40; // максимум захисту від падіння
     static final int PROTECT_GRACE = 10;      // скільки тіків ігнорувати «на землі» після старту
     static final int HIT_COOLDOWN = 8;
+    static final int STAND_COOLDOWN = 20 * 25;   // підліт стоячи: раз на 25 секунд
+    static final int SWAP_AFTERGLOW = 20 * 60;   // скільки ще діє «ситість» після свап-списа
+    static final double SMASH_FALL = 1.5;        // мінімальна висота падіння для удару в падінні
 
     static long now;
     static final Map<UUID, Integer> PENDING = new HashMap<>();   // 1 = спис, 2 = булава
@@ -43,6 +48,16 @@ final class Weapons {
     static final Map<UUID, long[]> PROTECT = new HashMap<>();    // {старт, кінець}
     static final Map<UUID, Long> LAST = new HashMap<>();
     static final Set<UUID> SWAP = new HashSet<>();
+    static final Map<UUID, Long> STAND = new HashMap<>();        // коли востаннє підлітав стоячи
+    static final Map<UUID, Long> SWAP_UNTIL = new HashMap<>();   // до якого тіка діє ситість
+
+    static boolean carries(ServerPlayer p, String key) {
+        if (has(p.getOffhandItem(), key)) return true;
+        for (int i = 0; i < 36; i++) {
+            if (has(p.getInventory().getItem(i), key)) return true;
+        }
+        return false;
+    }
 
     static boolean has(ItemStack s, String key) {
         if (s == null || s.isEmpty()) return false;
@@ -58,8 +73,14 @@ final class Weapons {
             }
             if (source.getEntity() instanceof ServerPlayer p && source.getDirectEntity() == p && entity != p) {
                 ItemStack w = p.getMainHandItem();
-                if (has(w, "ess_spear")) queue(p, 1);
-                else if (has(w, "ess_mace")) queue(p, 2);
+                boolean falling = p.fallDistance > SMASH_FALL && !p.isFallFlying();
+                if (has(w, "ess_mace")) {
+                    if (falling) queue(p, 2);
+                } else if (has(w, "ess_spear") && (falling || p.isFallFlying())) {
+                    queue(p, 1);
+                } else if (!p.isFallFlying() && !falling && carries(p, "ess_spear")) {
+                    standing(p);
+                }
             }
             return true;
         });
@@ -69,6 +90,19 @@ final class Weapons {
             SWAP.remove(p.getUUID());
             quiet(server, "attribute " + p.getName().getString() + " minecraft:attack_speed modifier remove kitcore:swap");
         });
+    }
+
+    /** Підліт стоячи: раз на 25 секунд, спис може бути будь-де в інвентарі. */
+    private static void standing(ServerPlayer p) {
+        Long last = STAND.get(p.getUUID());
+        if (last != null && now - last < STAND_COOLDOWN) {
+            long left = (STAND_COOLDOWN - (now - last) + 19) / 20;
+            MinecraftServer s = ((ServerLevel) p.level()).getServer();
+            quiet(s, "title " + p.getName().getString() + " actionbar {\"text\":\"Launch Spear ready in " + left + "s\",\"color\":\"red\"}");
+            return;
+        }
+        STAND.put(p.getUUID(), now);
+        queue(p, 1);
     }
 
     private static void queue(ServerPlayer p, int kind) {
@@ -91,7 +125,8 @@ final class Weapons {
     }
 
     private static void apply(ServerPlayer p, int kind) {
-        PROTECT.put(p.getUUID(), new long[]{now, now + PROTECT_TICKS});
+        PROTECT.put(p.getUUID(), new long[]{now, now + PROTECT_TICKS, 0});
+        p.fallDistance = 0;
         if (kind == 1 && p.isFallFlying()) {
             BOOST.put(p.getUUID(), 0);
             boost(p, 0);
@@ -149,7 +184,15 @@ final class Weapons {
                 long[] t = e.getValue();
                 boolean landed = p != null && now > t[0] + PROTECT_GRACE && p.onGround()
                         && !BOOST.containsKey(e.getKey());
-                if (p == null || now > t[1] || landed) it.remove();
+                if (landed && t[2] == 0) {          // після приземлення захист ще 1 секунду
+                    t[2] = 1;
+                    t[1] = Math.min(t[1], now + 20);
+                }
+                if (p == null || now > t[1]) {
+                    it.remove();
+                } else {
+                    p.fallDistance = 0;
+                }
             }
         }
 
@@ -162,9 +205,14 @@ final class Weapons {
                 if (SWAP.add(id)) {
                     quiet(server, "attribute " + n + " minecraft:attack_speed modifier add kitcore:swap 1000 add_value");
                 }
-                if (now % 20 == 0) quiet(server, "effect give " + n + " saturation 2 0 true");
+                SWAP_UNTIL.put(id, now + SWAP_AFTERGLOW);
             } else if (SWAP.remove(id)) {
                 quiet(server, "attribute " + n + " minecraft:attack_speed modifier remove kitcore:swap");
+            }
+            Long until = SWAP_UNTIL.get(id);
+            if (until != null) {
+                if (until <= now) SWAP_UNTIL.remove(id);
+                else if (now % 20 == 0) quiet(server, "effect give " + n + " saturation 2 0 true");
             }
         }
     }

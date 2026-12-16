@@ -84,6 +84,7 @@ final class Kits {
         l.add(it("diamond_axe", 1));
         l.add(it("diamond_shovel", 1));
         l.add(it("golden_apple", 32));
+        l.add(it("totem_of_undying", 1));
         l.add(it("cooked_beef", 64));
         List<String> out = new ArrayList<>();
         for (It i : l) out.add(spec(i));
@@ -260,16 +261,17 @@ final class Kits {
         l.add(itx("mace", 1, "density:7,wind_burst:8,unbreaking:5,mending:1",
                 "custom_data", "{ess_mace:1b}",
                 "custom_name", "{text:\"Hyper Mace\",color:\"gold\",italic:false}",
-                "lore", "[{text:\"Every hit launches you up, no fall damage\",color:\"gray\",italic:false}]"));
+                "lore", "[{text:\"Smash attack (hit while falling) launches you up, no fall damage\",color:\"gray\",italic:false}]"));
         l.add(itx("netherite_spear", 1, "sharpness:8,wind_burst:20,unbreaking:5,mending:1",
                 "custom_data", "{ess_spear:1b}",
                 "custom_name", "{text:\"Launch Spear\",color:\"aqua\",italic:false}",
-                "lore", "[{text:\"Every hit launches you up, no fall damage\",color:\"gray\",italic:false},"
+                "lore", "[{text:\"Hit while falling: launch up, no fall damage\",color:\"gray\",italic:false},"
+                        + "{text:\"Standing: launch every 25s, spear anywhere in inventory\",color:\"gray\",italic:false},"
                         + "{text:\"On elytra: lift 20 blocks and 100 blocks/s boost\",color:\"gray\",italic:false}]"));
         l.add(itx("netherite_spear", 1, "sharpness:8,unbreaking:5,mending:1",
                 "custom_data", "{ess_swap:1b}",
                 "custom_name", "{text:\"Swap Spear\",color:\"green\",italic:false}",
-                "lore", "[{text:\"No attack cooldown, no hunger loss\",color:\"gray\",italic:false}]"));
+                "lore", "[{text:\"No attack cooldown, hunger drains much slower\",color:\"gray\",italic:false}]"));
         l.add(it("elytra", 1, "unbreaking:5,mending:1"));
         l.add(it("shield", 1, "unbreaking:5,mending:1"));
         l.add(it("enchanted_golden_apple", 32));
@@ -284,7 +286,9 @@ final class Kits {
     static List<String> hyper() {
         List<String> out = new ArrayList<>();
         out.add(shulker("magenta", "HYPER Kit: Gear", hyperGear()));
-        out.add(shulker("purple", "HYPER Kit: PvP Potions", pvpPotions()));
+        List<It> hp = pvpPotions();
+        for (int i = 0; i < 3; i++) hp.add(it("totem_of_undying", 1));
+        out.add(shulker("purple", "HYPER Kit: PvP Potions + Totems", hp));
         out.add(SHADOW_TOTEM + " 3");
         out.add("minecraft:totem_of_undying 2");
         return out;
