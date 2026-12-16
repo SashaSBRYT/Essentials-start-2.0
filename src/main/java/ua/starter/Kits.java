@@ -6,7 +6,16 @@ import java.util.List;
 /** Склад кітів. Усе видається командою give з компонентами 1.21.5+. */
 final class Kits {
 
-    record It(String id, int count, String ench, String potion) {}
+    record It(String id, int count, String ench, String potion, List<String> extra) {
+        It(String id, int count, String ench, String potion) {
+            this(id, count, ench, potion, List.of());
+        }
+    }
+
+    /** Предмет з додатковими компонентами: пари ключ, значення (SNBT). */
+    static It itx(String id, int count, String ench, String... kv) {
+        return new It(id, count, ench, "", List.of(kv));
+    }
 
     static It it(String id, int count, String ench) {
         return new It(id, count, ench, "");
@@ -27,6 +36,7 @@ final class Kits {
         List<String> c = new ArrayList<>();
         if (!i.ench().isEmpty()) c.add("enchantments={" + i.ench() + "}");
         if (!i.potion().isEmpty()) c.add("potion_contents={potion:\"minecraft:" + i.potion() + "\"}");
+        for (int x = 0; x + 1 < i.extra().size(); x += 2) c.add(i.extra().get(x) + "=" + i.extra().get(x + 1));
         return String.join(",", c);
     }
 
@@ -42,6 +52,9 @@ final class Kits {
         if (!i.ench().isEmpty()) comp += "enchantments:{" + i.ench() + "}";
         if (!i.potion().isEmpty()) {
             comp += (comp.isEmpty() ? "" : ",") + "potion_contents:{potion:\"minecraft:" + i.potion() + "\"}";
+        }
+        for (int x = 0; x + 1 < i.extra().size(); x += 2) {
+            comp += (comp.isEmpty() ? "" : ",") + i.extra().get(x) + ":" + i.extra().get(x + 1);
         }
         return "{id:\"minecraft:" + i.id() + "\",count:" + i.count()
                 + (comp.isEmpty() ? "" : ",components:{" + comp + "}") + "}";
@@ -114,7 +127,6 @@ final class Kits {
         l.addAll(pots("splash_potion", "strong_swiftness", 4));
         l.addAll(pots("splash_potion", "strong_strength", 4));
         l.addAll(pots("splash_potion", "long_fire_resistance", 2));
-        l.addAll(pots("splash_potion", "strong_regeneration", 3));
         l.addAll(pots("splash_potion", "long_slow_falling", 2));
         return l;
     }
@@ -245,7 +257,19 @@ final class Kits {
         l.add(it("bow", 1, "power:7,punch:3,flame:1,unbreaking:5,mending:1"));
         l.add(it("crossbow", 1, "quick_charge:5,piercing:6,unbreaking:5,mending:1"));
         l.add(it("trident", 1, "loyalty:5,impaling:7,unbreaking:5,mending:1,channeling:1"));
-        l.add(it("mace", 1, "density:7,wind_burst:5,unbreaking:5,mending:1"));
+        l.add(itx("mace", 1, "density:7,wind_burst:8,unbreaking:5,mending:1",
+                "custom_data", "{ess_mace:1b}",
+                "custom_name", "{text:\"Hyper Mace\",color:\"gold\",italic:false}",
+                "lore", "[{text:\"Every hit launches you up, no fall damage\",color:\"gray\",italic:false}]"));
+        l.add(itx("netherite_spear", 1, "sharpness:8,wind_burst:20,unbreaking:5,mending:1",
+                "custom_data", "{ess_spear:1b}",
+                "custom_name", "{text:\"Launch Spear\",color:\"aqua\",italic:false}",
+                "lore", "[{text:\"Every hit launches you up, no fall damage\",color:\"gray\",italic:false},"
+                        + "{text:\"On elytra: lift 20 blocks and 100 blocks/s boost\",color:\"gray\",italic:false}]"));
+        l.add(itx("netherite_spear", 1, "sharpness:8,unbreaking:5,mending:1",
+                "custom_data", "{ess_swap:1b}",
+                "custom_name", "{text:\"Swap Spear\",color:\"green\",italic:false}",
+                "lore", "[{text:\"No attack cooldown, no hunger loss\",color:\"gray\",italic:false}]"));
         l.add(it("elytra", 1, "unbreaking:5,mending:1"));
         l.add(it("shield", 1, "unbreaking:5,mending:1"));
         l.add(it("enchanted_golden_apple", 32));

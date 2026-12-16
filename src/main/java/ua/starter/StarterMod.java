@@ -53,6 +53,7 @@ public class StarterMod implements ModInitializer {
     public void onInitialize() {
         load();
         Totems.register();
+        Weapons.register();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             Cmds.register(dispatcher);
@@ -60,6 +61,7 @@ public class StarterMod implements ModInitializer {
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             tick++;
+            Weapons.tick(server);
             if (tick % 5 == 0) tickTeleports(server);
             if (tick % 20 == 0) secondTick(server);
             if (tick % 600 == 0) save();

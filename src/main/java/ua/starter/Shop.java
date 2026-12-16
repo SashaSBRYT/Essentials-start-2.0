@@ -41,7 +41,7 @@ final class Shop {
             new Entry("Traveler Kit", "Shulker: elytra, rockets, boots", Cfg.shop("traveler"), Items.ELYTRA, Kits::shopTraveler),
             new Entry("Enchanted Apples", "16 enchanted golden apples", Cfg.shop("apples"), Items.ENCHANTED_GOLDEN_APPLE, Kits::shopApples),
             new Entry("Nether Kit", "2 shulkers: max netherite gear + PvP potions", Cfg.shop("nether"), Items.NETHERITE_CHESTPLATE, Kits::nether),
-            new Entry("HYPER Kit", "Protection 7 (all types), Unbreaking 5, Efficiency 7, Shadow Totems", Cfg.shop("hyper"), Items.NETHER_STAR, Kits::hyper));
+            new Entry("HYPER Kit", "Protection 7, Unbreaking 5, Efficiency 7, Hyper Mace, 2 Spears, Shadow Totems", Cfg.shop("hyper"), Items.NETHER_STAR, Kits::hyper));
 
     static final List<Entry> PVP = List.of(
             new Entry("Totem of Undying", "Saves you from death", Cfg.shop("p_totem"), Items.TOTEM_OF_UNDYING,
