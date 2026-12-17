@@ -240,7 +240,7 @@ final class Kits {
 
     static final String SHADOW_TOTEM = "minecraft:totem_of_undying[!death_protection,custom_data={ess_totem:1b},"
             + "custom_name={text:\"Shadow Totem\",color:\"light_purple\",italic:false},"
-            + "lore=[{text:\"Either hand: invisibility and speed\",color:\"gray\",italic:false},"
+            + "lore=[{text:\"Either hand: invisibility, speed and +10 hearts\",color:\"gray\",italic:false},"
             + "{text:\"Saves you from death only if you have no regular totem\",color:\"gray\",italic:false}]]";
 
     static List<It> hyperGear() {
@@ -266,7 +266,7 @@ final class Kits {
                 "custom_data", "{ess_spear:1b}",
                 "custom_name", "{text:\"Launch Spear\",color:\"aqua\",italic:false}",
                 "lore", "[{text:\"Hit while falling: launch up, no fall damage\",color:\"gray\",italic:false},"
-                        + "{text:\"Standing: launch every 25s, spear anywhere in inventory\",color:\"gray\",italic:false},"
+                        + "{text:\"Standing: double-tap Shift to launch (every 25s), spear anywhere in inventory\",color:\"gray\",italic:false},"
                         + "{text:\"On elytra: lift 20 blocks and 100 blocks/s boost\",color:\"gray\",italic:false}]"));
         l.add(itx("netherite_spear", 1, "sharpness:8,unbreaking:5,mending:1",
                 "custom_data", "{ess_swap:1b}",

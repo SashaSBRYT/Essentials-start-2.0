@@ -1,6 +1,7 @@
 package ua.starter;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -22,10 +23,11 @@ import java.util.UUID;
 
 /**
  * Особливі списи та булава гіпер-кіта (розпізнаються за custom_data):
- *  ess_spear : удар у падінні (спис у руці) підкидає на ~20 блоків; стоячи: підліт раз на 25 с,
- *              спис може лежати де завгодно в інвентарі; на елітрах: підйом ~20 блоків + 100 блоків/с.
+ *  ess_spear : удар у падінні (спис у руці) підкидає на ~20 блоків; стоячи: двічі Shift, раз на 25 с,
+ *              спис може лежати де завгодно в інвентарі (удари рукою/іншою зброєю НЕ підкидають); на елітрах: підйом ~20 блоків + 100 блоків/с.
  *  ess_swap  : без перезарядки атаки; голод майже не знижується (і ще 60 с після того, як прибрав).
  *  ess_mace  : підкидає лише коли б'єш у падінні (смеш-удар), ~16 блоків.
+ *  Shadow Totem в руці: ще +10 сердець (макс. здоров'я).
  *  Після будь-якого підльоту приземлення без шкоди.
  */
 final class Weapons {
@@ -48,6 +50,11 @@ final class Weapons {
     static final Map<UUID, long[]> PROTECT = new HashMap<>();    // {старт, кінець}
     static final Map<UUID, Long> LAST = new HashMap<>();
     static final Set<UUID> SWAP = new HashSet<>();
+    static final Map<UUID, Boolean> SNEAK = new HashMap<>();
+    static final Map<UUID, Long> SNEAK_AT = new HashMap<>();
+    static final Set<UUID> HEARTS = new HashSet<>();
+    static final int DOUBLE_SNEAK_TICKS = 10;    // два натискання Shift швидше ніж за 0.5 с
+    static final int BONUS_HP = 20;              // +10 сердець від Shadow Totem
     static final Map<UUID, Long> STAND = new HashMap<>();        // коли востаннє підлітав стоячи
     static final Map<UUID, Long> SWAP_UNTIL = new HashMap<>();   // до якого тіка діє ситість
 
@@ -78,9 +85,7 @@ final class Weapons {
                     if (falling) queue(p, 2);
                 } else if (has(w, "ess_spear") && (falling || p.isFallFlying())) {
                     queue(p, 1);
-                } else if (!p.isFallFlying() && !falling && carries(p, "ess_spear")) {
-                    standing(p);
-                }
+                               }
             }
             return true;
         });
@@ -89,6 +94,13 @@ final class Weapons {
             ServerPlayer p = handler.getPlayer();
             SWAP.remove(p.getUUID());
             quiet(server, "attribute " + p.getName().getString() + " minecraft:attack_speed modifier remove kitcore:swap");
+            HEARTS.remove(p.getUUID());
+            quiet(server, "attribute " + p.getName().getString() + " minecraft:max_health modifier remove kitcore:totem_hearts");
+        });
+        // Після смерті атрибути скидаються: забути, що модифікатори були додані
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+            SWAP.remove(newPlayer.getUUID());
+            HEARTS.remove(newPlayer.getUUID());
         });
     }
 
@@ -153,6 +165,23 @@ final class Weapons {
     static void tick(MinecraftServer server) {
         now++;
 
+        // Підліт стоячи: двічі швидко натисни Shift (спис будь-де в інвентарі), раз на 25 с
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            UUID id = p.getUUID();
+            boolean sn = p.isShiftKeyDown();
+            boolean was = SNEAK.getOrDefault(id, false);
+            SNEAK.put(id, sn);
+            if (sn && !was) {
+                Long at = SNEAK_AT.get(id);
+                if (at != null && now - at <= DOUBLE_SNEAK_TICKS) {
+                    SNEAK_AT.remove(id);
+                    if (p.onGround() && !p.isFallFlying() && carries(p, "ess_spear")) standing(p);
+                } else {
+                    SNEAK_AT.put(id, now);
+                }
+            }
+        }
+
         if (!PENDING.isEmpty()) {
             for (Map.Entry<UUID, Integer> e : PENDING.entrySet()) {
                 ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
@@ -208,6 +237,14 @@ final class Weapons {
                 SWAP_UNTIL.put(id, now + SWAP_AFTERGLOW);
             } else if (SWAP.remove(id)) {
                 quiet(server, "attribute " + n + " minecraft:attack_speed modifier remove kitcore:swap");
+            }
+            boolean totem = Totems.shadow(p.getMainHandItem()) || Totems.shadow(p.getOffhandItem());
+            if (totem) {
+                if (HEARTS.add(id)) {
+                    quiet(server, "attribute " + n + " minecraft:max_health modifier add kitcore:totem_hearts " + BONUS_HP + " add_value");
+                }
+            } else if (HEARTS.remove(id)) {
+                quiet(server, "attribute " + n + " minecraft:max_health modifier remove kitcore:totem_hearts");
             }
             Long until = SWAP_UNTIL.get(id);
             if (until != null) {
