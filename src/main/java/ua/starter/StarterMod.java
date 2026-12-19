@@ -54,6 +54,7 @@ public class StarterMod implements ModInitializer {
         load();
         Totems.register();
         Weapons.register();
+        WardenGuard.register();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             Cmds.register(dispatcher);
